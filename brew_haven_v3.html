@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brew Haven — Coffee Co.</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=Josefin+Sans:wght@300;400;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#080c0a;
+  --forest:#0c1a11;
+  --deep:#111f16;
+  --card:#142018;
+  --moss:#1d3325;
+  --copper:#c07030;
+  --copper2:#e08840;
+  --gold:#d4a84b;
+  --cream:#f0e8d8;
+  --sage:#7a9e82;
+  --muted:#5a7a62;
+  --border:rgba(122,158,130,.13);
+  --border2:rgba(192,112,48,.22);
+  --r:14px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--cream);font-family:'Josefin Sans',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* ── NOISE OVERLAY ── */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.028;pointer-events:none;z-index:9990;}
+
+/* ── CURSOR ── */
+#cur{width:8px;height:8px;background:var(--copper2);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .35s,height .35s,background .3s;mix-blend-mode:screen;}
+#cur2{width:40px;height:40px;border:1px solid rgba(192,112,48,.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .14s ease,top .14s ease,width .35s,height .35s;}
+body:has(a:hover) #cur,body:has(button:hover) #cur{width:28px;height:28px;background:var(--gold);}
+body:has(a:hover) #cur2,body:has(button:hover) #cur2{width:56px;height:56px;border-color:rgba(212,168,75,.4);}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;width:100%;z-index:600;padding:26px 70px;display:flex;justify-content:space-between;align-items:center;transition:all .5s cubic-bezier(.4,0,.2,1);}
+nav.stuck{background:rgba(8,12,10,.96);backdrop-filter:blur(28px);padding:16px 70px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--cream);text-decoration:none;letter-spacing:1px;}
+.logo em{font-style:italic;color:var(--copper2);}
+.nav-links{list-style:none;display:flex;gap:40px;}
+.nav-links a{font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--copper2);transition:width .3s;}
+.nav-links a:hover{color:var(--cream);}
+.nav-links a:hover::after{width:100%;}
+.nav-order{background:transparent;border:1.5px solid var(--copper);color:var(--copper2);font-family:'Josefin Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:11px 28px;cursor:pointer;transition:all .4s;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);}
+.nav-order:hover{background:var(--copper);color:var(--ink);}
+
+/* ── HERO ── */
+#hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;}
+
+.hero-bg-img{position:absolute;inset:0;z-index:0;}
+.hero-bg-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.05);animation:heroZoom 12s ease-in-out infinite alternate;filter:brightness(.28) saturate(.7);}
+@keyframes heroZoom{from{transform:scale(1.05);}to{transform:scale(1.12);}}
+.hero-bg-img::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(8,12,10,.97) 32%,rgba(8,12,10,.6) 65%,rgba(8,12,10,.15) 100%);}
+
+/* Decorative lines */
+.hero-lines{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+.hero-lines::before{content:'';position:absolute;top:0;left:42%;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(122,158,130,.08) 30%,rgba(122,158,130,.08) 70%,transparent);}
+.hero-lines::after{content:'';position:absolute;top:0;left:72%;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(122,158,130,.05) 30%,rgba(122,158,130,.05) 70%,transparent);}
+
+.hero-inner{position:relative;z-index:3;width:100%;padding:0 70px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;}
+
+.hero-left{padding:0;}
+.eyebrow{font-family:'Pinyon Script',cursive;font-size:34px;color:var(--copper2);line-height:1;margin-bottom:10px;opacity:0;animation:slideIn .9s .1s forwards;}
+.hero-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,6.5vw,88px);font-weight:300;line-height:.95;letter-spacing:-1px;margin-bottom:26px;opacity:0;animation:slideIn .9s .3s forwards;}
+.hero-h1 strong{font-weight:700;display:block;}
+.hero-h1 em{font-style:italic;color:var(--copper2);font-weight:600;display:block;}
+.hero-divider{width:60px;height:1px;background:linear-gradient(to right,var(--copper2),transparent);margin-bottom:24px;opacity:0;animation:slideIn .9s .5s forwards;}
+.hero-p{font-size:14px;font-weight:300;color:var(--sage);line-height:1.85;max-width:380px;letter-spacing:.5px;margin-bottom:44px;opacity:0;animation:slideIn .9s .6s forwards;}
+.hero-ctas{display:flex;gap:16px;align-items:center;opacity:0;animation:slideIn .9s .75s forwards;}
+.cta-main{display:inline-flex;align-items:center;gap:10px;background:var(--copper);color:var(--ink);font-family:'Josefin Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:16px 32px;text-decoration:none;border:none;cursor:pointer;transition:all .4s;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);position:relative;overflow:hidden;}
+.cta-main::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s;}
+.cta-main span{position:relative;}
+.cta-main:hover::before{transform:translateX(0);}
+.cta-main:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(192,112,48,.4);}
+.cta-sec{display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--cream);font-family:'Josefin Sans',sans-serif;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:15px 28px;text-decoration:none;border:1px solid rgba(240,232,216,.2);transition:all .4s;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);}
+.cta-sec:hover{border-color:var(--copper2);color:var(--copper2);}
+
+/* Hero right — stacked photos */
+.hero-right{position:relative;height:580px;opacity:0;animation:slideIn .9s .4s forwards;}
+.hphoto-a{position:absolute;top:0;right:0;width:300px;height:380px;border-radius:4px;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,.7);}
+.hphoto-a img{width:100%;height:100%;object-fit:cover;transition:transform 8s ease;}
+.hphoto-a:hover img{transform:scale(1.06);}
+.hphoto-b{position:absolute;bottom:30px;left:0;width:220px;height:260px;border-radius:4px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6);border:3px solid rgba(192,112,48,.2);}
+.hphoto-b img{width:100%;height:100%;object-fit:cover;}
+.hero-badge{position:absolute;bottom:55px;right:30px;background:rgba(8,12,10,.92);backdrop-filter:blur(20px);border:1px solid var(--border2);border-radius:12px;padding:16px 20px;z-index:2;}
+.hb-stars{color:var(--gold);font-size:12px;letter-spacing:2px;margin-bottom:4px;}
+.hb-val{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--copper2);line-height:1;}
+.hb-txt{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+
+/* Floating tag */
+.hero-tag-float{position:absolute;top:50px;left:-20px;background:var(--copper);color:var(--ink);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:8px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);z-index:2;}
+
+/* Scroll hint */
+.scroll-hint{position:absolute;bottom:40px;left:70px;z-index:4;display:flex;align-items:center;gap:14px;opacity:0;animation:fadeIn 1s 1.4s forwards;}
+.sh-line{width:50px;height:1px;background:linear-gradient(to right,var(--copper),transparent);}
+.sh-text{font-size:10px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--muted);}
+
+@keyframes slideIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ── TICKER ── */
+.ticker{background:var(--copper);padding:14px 0;overflow:hidden;}
+.ticker-track{display:inline-flex;animation:tick 22s linear infinite;}
+.tick-item{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ink);padding:0 36px;display:flex;align-items:center;gap:18px;}
+.tick-dot{width:4px;height:4px;background:rgba(8,12,10,.4);border-radius:50%;flex-shrink:0;}
+@keyframes tick{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ── ABOUT ── */
+#about{position:relative;overflow:hidden;background:var(--forest);}
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;min-height:700px;}
+.about-imgside{position:relative;overflow:hidden;}
+.about-imgside img{width:100%;height:100%;object-fit:cover;filter:brightness(.75) saturate(.9);transition:transform 10s ease;}
+.about-imgside:hover img{transform:scale(1.04);}
+.about-imgside-overlay{position:absolute;inset:0;background:linear-gradient(to right,transparent 50%,var(--forest) 100%),linear-gradient(to top,rgba(8,12,10,.5) 0%,transparent 40%);}
+/* Decorative corner */
+.about-corner{position:absolute;top:40px;left:40px;width:80px;height:80px;border-top:2px solid var(--copper);border-left:2px solid var(--copper);opacity:.5;}
+.about-corner-br{position:absolute;bottom:40px;right:0;width:60px;height:60px;border-bottom:2px solid var(--copper);border-right:2px solid var(--copper);opacity:.3;}
+
+.about-textside{padding:100px 70px;display:flex;flex-direction:column;justify-content:center;}
+.sec-label{display:flex;align-items:center;gap:14px;font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--copper2);margin-bottom:14px;}
+.sec-label::before{content:'';width:36px;height:1px;background:var(--copper);}
+.sec-script{font-family:'Pinyon Script',cursive;font-size:34px;color:var(--copper2);line-height:1;margin-bottom:10px;}
+.sec-h2{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,4.5vw,58px);font-weight:300;line-height:1.05;margin-bottom:22px;}
+.sec-h2 em{font-style:italic;color:var(--copper2);font-weight:600;}
+.sec-h2 strong{font-weight:700;}
+.about-p{font-size:14px;font-weight:300;color:var(--sage);line-height:1.9;max-width:440px;margin-bottom:36px;letter-spacing:.3px;}
+.check-list{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:40px;}
+.check-list li{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--cream);}
+.cli{width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:rgba(192,112,48,.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:36px 0 0;border-top:1px solid var(--border);}
+.astat{text-align:center;}
+.astat-n{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:var(--copper2);line-height:1;}
+.astat-l{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+/* ── MENU ── */
+#picks{padding:120px 70px;background:var(--ink);position:relative;overflow:hidden;}
+#picks::before{content:'MENU';position:absolute;font-family:'Cormorant Garamond',serif;font-size:260px;font-weight:900;color:rgba(255,255,255,.018);top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;letter-spacing:-10px;}
+.picks-header{text-align:center;margin-bottom:70px;}
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:0;overflow:hidden;transition:all .5s cubic-bezier(.4,0,.2,1);cursor:pointer;position:relative;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));}
+.dcard:hover{transform:translateY(-10px);border-color:var(--border2);box-shadow:0 30px 70px rgba(0,0,0,.6);}
+.dcard-img{height:200px;overflow:hidden;position:relative;}
+.dcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease,filter .5s;}
+.dcard:hover .dcard-img img{transform:scale(1.12);filter:brightness(.85);}
+.dcard-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(11,20,14,.85) 0%,transparent 55%);}
+.dcard-num{position:absolute;top:14px;left:14px;font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(240,232,216,.5);}
+.dcard-body{padding:20px 20px 18px;}
+.dcard-name{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;margin-bottom:7px;color:var(--cream);}
+.dcard-desc{font-size:12px;font-weight:300;color:var(--muted);line-height:1.6;margin-bottom:18px;letter-spacing:.3px;}
+.dcard-foot{display:flex;align-items:center;justify-content:space-between;}
+.dcard-price{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--copper2);}
+.cart-btn{width:38px;height:38px;background:rgba(192,112,48,.1);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:all .3s;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);}
+.cart-btn:hover{background:var(--copper);border-color:var(--copper);}
+.view-all{text-align:center;margin-top:52px;}
+
+/* ── FULL-WIDTH QUOTE ── */
+.quote-section{background:var(--moss);position:relative;overflow:hidden;padding:100px 70px;}
+.quote-section::before{content:'"';position:absolute;font-family:'Cormorant Garamond',serif;font-size:400px;font-weight:900;color:rgba(192,112,48,.06);top:-80px;left:40px;line-height:1;pointer-events:none;}
+.quote-inner{max-width:900px;margin:0 auto;text-align:center;position:relative;z-index:1;}
+blockquote{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,52px);font-style:italic;font-weight:300;line-height:1.3;color:var(--cream);margin-bottom:22px;}
+blockquote em{color:var(--copper2);font-style:italic;}
+.q-author{font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--muted);}
+.q-line{width:50px;height:1px;background:var(--copper);margin:0 auto 14px;}
+
+/* ── GALLERY ── */
+#gallery{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:260px 260px;gap:4px;}
+.gtile{overflow:hidden;position:relative;cursor:pointer;}
+.gtile:first-child{grid-row:1/3;}
+.gtile img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease,filter .5s;}
+.gtile:hover img{transform:scale(1.08);filter:brightness(.65) saturate(.8);}
+.gtile-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;background:linear-gradient(to top,rgba(8,12,10,.7) 0%,transparent 50%);opacity:0;transition:opacity .4s;}
+.gtile:hover .gtile-info{opacity:1;}
+.gtile-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;font-weight:600;transform:translateY(10px);transition:transform .4s .05s;}
+.gtile:hover .gtile-name{transform:translateY(0);}
+.gtile-sub{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--copper2);transform:translateY(10px);transition:transform .4s .1s;}
+.gtile:hover .gtile-sub{transform:translateY(0);}
+
+/* ── FEATURES ── */
+#features{background:var(--deep);border-top:1px solid var(--border);padding:60px 70px;}
+.feat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1200px;margin:0 auto;}
+.feat-item{padding:30px 36px;border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;transition:background .3s;}
+.feat-item:last-child{border-right:none;}
+.feat-item:hover{background:rgba(192,112,48,.04);}
+.feat-ico{width:54px;height:54px;border:1.5px solid var(--border2);background:rgba(192,112,48,.07);display:flex;align-items:center;justify-content:center;font-size:24px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:background .3s;}
+.feat-item:hover .feat-ico{background:rgba(192,112,48,.18);}
+.feat-title{font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--cream);}
+.feat-sub{font-size:12px;font-weight:300;color:var(--muted);letter-spacing:.3px;}
+
+/* ── FOOTER ── */
+footer{background:var(--forest);border-top:1px solid var(--border);padding:90px 70px 44px;}
+.footer-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:56px;margin-bottom:60px;}
+.f-logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--cream);margin-bottom:14px;}
+.f-logo em{font-style:italic;color:var(--copper2);}
+.f-tagline{font-size:13px;font-weight:300;color:var(--muted);line-height:1.75;margin-bottom:26px;max-width:250px;letter-spacing:.3px;}
+.nl-wrap{display:flex;margin-bottom:26px;}
+.nl-in{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-right:none;padding:12px 18px;color:var(--cream);font-size:12px;font-family:'Josefin Sans',sans-serif;letter-spacing:.5px;outline:none;transition:border-color .3s;}
+.nl-in::placeholder{color:var(--muted);}
+.nl-in:focus{border-color:var(--copper);}
+.nl-btn{background:var(--copper);border:none;padding:12px 20px;cursor:pointer;color:var(--ink);font-family:'Josefin Sans',sans-serif;font-size:14px;font-weight:700;transition:background .3s;}
+.nl-btn:hover{background:var(--copper2);}
+.follow-l{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.soc-row{display:flex;gap:10px;}
+.soc-btn{width:36px;height:36px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);text-decoration:none;transition:all .3s;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);}
+.soc-btn:hover{background:var(--copper);border-color:var(--copper);color:var(--ink);}
+.f-col h4{font-size:10px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--cream);margin-bottom:22px;display:flex;align-items:center;gap:10px;}
+.f-col h4::after{content:'';flex:1;height:1px;background:var(--border);}
+.f-col ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.f-col ul a{font-size:13px;font-weight:300;color:var(--muted);text-decoration:none;letter-spacing:.3px;transition:color .3s;display:flex;align-items:center;gap:8px;}
+.f-col ul a::before{content:'→';font-size:10px;color:var(--copper);opacity:0;transition:opacity .3s,transform .3s;transform:translateX(-4px);}
+.f-col ul a:hover{color:var(--cream);}
+.f-col ul a:hover::before{opacity:1;transform:translateX(0);}
+.crow{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start;}
+.cico{font-size:15px;flex-shrink:0;margin-top:2px;}
+.ctxt{font-size:13px;font-weight:300;color:var(--muted);line-height:1.6;letter-spacing:.3px;}
+.footer-bottom{border-top:1px solid var(--border);padding-top:26px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
+.footer-bottom p{font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--muted);}
+.rc-credit{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.rc-credit span{color:var(--copper2);}
+
+/* ── SCROLL REVEAL ── */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1);}
+.rv.in{opacity:1;transform:translateY(0);}
+.rv.d1{transition-delay:.1s;}.rv.d2{transition-delay:.2s;}.rv.d3{transition-delay:.3s;}.rv.d4{transition-delay:.4s;}
+.rv-left{opacity:0;transform:translateX(-40px);transition:opacity .85s cubic-bezier(.4,0,.2,1),transform .85s cubic-bezier(.4,0,.2,1);}
+.rv-left.in{opacity:1;transform:translateX(0);}
+.rv-right{opacity:0;transform:translateX(40px);transition:opacity .85s cubic-bezier(.4,0,.2,1),transform .85s cubic-bezier(.4,0,.2,1);}
+.rv-right.in{opacity:1;transform:translateX(0);}
+
+@media(max-width:960px){
+  nav{padding:16px 24px;}nav.stuck{padding:12px 24px;}
+  .nav-links,.nav-order{display:none;}
+  #hero{height:auto;padding-top:90px;}
+  .hero-inner{grid-template-columns:1fr;padding:60px 24px;}
+  .hero-right{display:none;}
+  .scroll-hint{left:24px;}
+  .about-wrap{grid-template-columns:1fr;}
+  .about-imgside{height:320px;}
+  .about-textside{padding:60px 24px;}
+  #picks{padding:80px 24px;}
+  .cards-grid{grid-template-columns:1fr 1fr;}
+  .quote-section{padding:70px 24px;}
+  #gallery{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .gtile:first-child{grid-row:auto;}
+  .gtile{height:220px;}
+  #features{padding:40px 24px;}
+  .feat-row{grid-template-columns:1fr 1fr;}
+  .feat-item{border-right:none;border-bottom:1px solid var(--border);}
+  footer{padding:60px 24px 32px;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:32px;}
+  .footer-bottom{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">Brew <em>Haven</em></a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#picks">Menu</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+  <button class="nav-order">Order Now →</button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg-img">
+    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1800&q=85&fit=crop" alt="Coffee shop">
+  </div>
+  <div class="hero-lines"></div>
+
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="eyebrow">Rich. Smooth. Perfect.</div>
+      <h1 class="hero-h1">
+        <strong>Experience</strong>
+        <strong>Coffee Like</strong>
+        <em>Never Before</em>
+      </h1>
+      <div class="hero-divider"></div>
+      <p class="hero-p">Handcrafted coffee made from the finest beans, sourced from the world's best highlands — brewed to perfection, just for you.</p>
+      <div class="hero-ctas">
+        <a href="#picks" class="cta-main"><span>Explore Menu</span> <span>→</span></a>
+        <a href="#about" class="cta-sec">Our Story ⊙</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-tag-float">Est. XXXX</div>
+      <div class="hphoto-a">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=700&q=85&fit=crop" alt="Latte art">
+      </div>
+      <div class="hphoto-b">
+        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=500&q=80&fit=crop" alt="Coffee beans">
+      </div>
+      <div class="hero-badge">
+        <div class="hb-stars">★★★★★</div>
+        <div class="hb-val">X.X</div>
+        <div class="hb-txt">Guest Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="sh-line"></div>
+    <span class="sh-text">Scroll Down</span>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span class="tick-item">Single Origin Espresso<span class="tick-dot"></span></span>
+    <span class="tick-item">Cold Brew Reserve<span class="tick-dot"></span></span>
+    <span class="tick-item">Artisan Pastries<span class="tick-dot"></span></span>
+    <span class="tick-item">Pour-Over Bar<span class="tick-dot"></span></span>
+    <span class="tick-item">Specialty Lattes<span class="tick-dot"></span></span>
+    <span class="tick-item">Ethically Sourced<span class="tick-dot"></span></span>
+    <span class="tick-item">Free Delivery<span class="tick-dot"></span></span>
+    <span class="tick-item">Loyalty Rewards<span class="tick-dot"></span></span>
+    <span class="tick-item">Single Origin Espresso<span class="tick-dot"></span></span>
+    <span class="tick-item">Cold Brew Reserve<span class="tick-dot"></span></span>
+    <span class="tick-item">Artisan Pastries<span class="tick-dot"></span></span>
+    <span class="tick-item">Pour-Over Bar<span class="tick-dot"></span></span>
+    <span class="tick-item">Specialty Lattes<span class="tick-dot"></span></span>
+    <span class="tick-item">Ethically Sourced<span class="tick-dot"></span></span>
+    <span class="tick-item">Free Delivery<span class="tick-dot"></span></span>
+    <span class="tick-item">Loyalty Rewards<span class="tick-dot"></span></span>
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<section id="about">
+  <div class="about-wrap">
+    <div class="about-imgside rv-left">
+      <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=900&q=85&fit=crop" alt="Brew Haven interior">
+      <div class="about-imgside-overlay"></div>
+      <div class="about-corner"></div>
+      <div class="about-corner-br"></div>
+    </div>
+    <div class="about-textside">
+      <div class="sec-label rv">About Us</div>
+      <div class="sec-script rv d1">More Than Just</div>
+      <h2 class="sec-h2 rv d1"><strong>a Cup</strong> of <em>Coffee</em></h2>
+      <p class="about-p rv d2">At Brew Haven, we believe coffee is more than a drink — it's an experience. Every cup we serve is a blend of passion, quality, and perfection.</p>
+      <ul class="check-list rv d2">
+        <li><div class="cli">🌱</div>Sustainably Sourced Beans</li>
+        <li><div class="cli">🤝</div>Ethically Traded</li>
+        <li><div class="cli">🔥</div>Freshly Roasted Daily</li>
+        <li><div class="cli">☕</div>Barista Crafted</li>
+      </ul>
+      <div class="rv d3">
+        <a href="#" class="cta-main" style="width:fit-content;display:inline-flex;"><span>Learn More</span><span>→</span></a>
+      </div>
+      <div class="about-stats rv d4">
+        <div class="astat"><div class="astat-n">XX+</div><div class="astat-l">Origins</div></div>
+        <div class="astat"><div class="astat-n">XXk</div><div class="astat-l">Cups Served</div></div>
+        <div class="astat"><div class="astat-n">X</div><div class="astat-l">Brew Methods</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MENU / POPULAR PICKS ══ -->
+<section id="picks">
+  <div class="picks-header">
+    <div class="sec-label rv" style="justify-content:center;">Our Signature</div>
+    <div class="sec-script rv d1">Popular Picks</div>
+    <h2 class="sec-h2 rv d2" style="font-size:clamp(38px,4.5vw,60px);">Hand-Crafted <em>Favourites</em></h2>
+  </div>
+  <div class="cards-grid">
+    <div class="dcard rv">
+      <div class="dcard-img">
+        <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80&fit=crop" alt="Iced Caramel Latte">
+        <div class="dcard-overlay"></div>
+        <div class="dcard-num">01</div>
+      </div>
+      <div class="dcard-body">
+        <div class="dcard-name">Iced Caramel Latte</div>
+        <div class="dcard-desc">Smooth espresso with caramel and chilled milk.</div>
+        <div class="dcard-foot"><span class="dcard-price">₹ XXX</span><button class="cart-btn">+</button></div>
+      </div>
+    </div>
+    <div class="dcard rv d1">
+      <div class="dcard-img">
+        <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80&fit=crop" alt="Cappuccino">
+        <div class="dcard-overlay"></div>
+        <div class="dcard-num">02</div>
+      </div>
+      <div class="dcard-body">
+        <div class="dcard-name">Cappuccino</div>
+        <div class="dcard-desc">Classic cappuccino with rich foam and bold flavor.</div>
+        <div class="dcard-foot"><span class="dcard-price">₹ XXX</span><button class="cart-btn">+</button></div>
+      </div>
+    </div>
+    <div class="dcard rv d2">
+      <div class="dcard-img">
+        <img src="https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?w=500&q=80&fit=crop" alt="Mocha">
+        <div class="dcard-overlay"></div>
+        <div class="dcard-num">03</div>
+      </div>
+      <div class="dcard-body">
+        <div class="dcard-name">Mocha</div>
+        <div class="dcard-desc">Espresso with rich chocolate and steamed milk.</div>
+        <div class="dcard-foot"><span class="dcard-price">₹ XXX</span><button class="cart-btn">+</button></div>
+      </div>
+    </div>
+    <div class="dcard rv d3">
+      <div class="dcard-img">
+        <img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=500&q=80&fit=crop" alt="Espresso">
+        <div class="dcard-overlay"></div>
+        <div class="dcard-num">04</div>
+      </div>
+      <div class="dcard-body">
+        <div class="dcard-name">Espresso</div>
+        <div class="dcard-desc">Strong, bold and pure espresso shot.</div>
+        <div class="dcard-foot"><span class="dcard-price">₹ XXX</span><button class="cart-btn">+</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="view-all rv">
+    <a href="#" class="cta-sec" style="display:inline-flex;width:fit-content;">View Full Menu &nbsp;→</a>
+  </div>
+</section>
+
+<!-- ══ QUOTE ── -->
+<div class="quote-section">
+  <div class="quote-inner rv">
+    <div class="q-line"></div>
+    <blockquote>"Coffee is a language in itself — <em>we speak it fluently.</em>"</blockquote>
+    <div class="q-author">— The Brew Haven Philosophy</div>
+  </div>
+</div>
+
+<!-- ══ GALLERY ══ -->
+<section id="gallery">
+  <div class="gtile">
+    <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=900&q=80&fit=crop" alt="Interior">
+    <div class="gtile-info"><div class="gtile-name">The Space</div><div class="gtile-sub">Our Café</div></div>
+  </div>
+  <div class="gtile">
+    <img src="https://images.unsplash.com/photo-1481833761820-0509d3217039?w=600&q=80&fit=crop" alt="Latte art">
+    <div class="gtile-info"><div class="gtile-name">Latte Art</div><div class="gtile-sub">Crafted Daily</div></div>
+  </div>
+  <div class="gtile">
+    <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=600&q=80&fit=crop" alt="Beans">
+    <div class="gtile-info"><div class="gtile-name">Origin Beans</div><div class="gtile-sub">Ethically Sourced</div></div>
+  </div>
+  <div class="gtile">
+    <img src="https://images.unsplash.com/photo-1507133750040-4a8f57021571?w=600&q=80&fit=crop" alt="Barista">
+    <div class="gtile-info"><div class="gtile-name">Our Baristas</div><div class="gtile-sub">Expert Craft</div></div>
+  </div>
+  <div class="gtile">
+    <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=600&q=80&fit=crop" alt="Cold brew">
+    <div class="gtile-info"><div class="gtile-name">Cold Brew</div><div class="gtile-sub">Reserve Series</div></div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<section id="features">
+  <div class="feat-row">
+    <div class="feat-item rv">
+      <div class="feat-ico">🚚</div>
+      <div class="feat-title">Free Delivery</div>
+      <div class="feat-sub">On orders above ₹XXX</div>
+    </div>
+    <div class="feat-item rv d1">
+      <div class="feat-ico">⚡</div>
+      <div class="feat-title">Fresh &amp; Fast</div>
+      <div class="feat-sub">Prepared with care</div>
+    </div>
+    <div class="feat-item rv d2">
+      <div class="feat-ico">🔒</div>
+      <div class="feat-title">Secure Payment</div>
+      <div class="feat-sub">100% safe &amp; secure</div>
+    </div>
+    <div class="feat-item rv d3">
+      <div class="feat-ico">⭐</div>
+      <div class="feat-title">Loyalty Rewards</div>
+      <div class="feat-sub">Earn points every order</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer id="footer">
+  <div class="footer-top">
+    <div>
+      <div class="f-logo">Brew <em>Haven</em></div>
+      <p class="f-tagline">Subscribe for special offers, coffee tips and updates from Brew Haven.</p>
+      <div class="nl-wrap">
+        <input class="nl-in" type="email" placeholder="Your email address">
+        <button class="nl-btn">→</button>
+      </div>
+      <div class="follow-l">Follow Us</div>
+      <div class="soc-row">
+        <a href="#" class="soc-btn">f</a>
+        <a href="#" class="soc-btn">📸</a>
+        <a href="#" class="soc-btn">𝕏</a>
+        <a href="#" class="soc-btn">▶</a>
+      </div>
+    </div>
+
+    <div class="f-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Menu</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="f-col">
+      <h4>Customer Care</h4>
+      <ul>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Shipping &amp; Delivery</a></li>
+        <li><a href="#">Returns &amp; Refunds</a></li>
+        <li><a href="#">Terms &amp; Conditions</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <div class="f-col">
+      <h4>Contact Us</h4>
+      <div class="crow"><span class="cico">📞</span><span class="ctxt">+XX XXXXX XXXXX</span></div>
+      <div class="crow"><span class="cico">✉️</span><span class="ctxt">hello@xyzmail.com</span></div>
+      <div class="crow"><span class="cico">📍</span><span class="ctxt">XYZ Street,<br>City, Country – XXXXXX</span></div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© XXXX Brew Haven Coffee Co. All rights reserved.</p>
+    <p class="rc-credit">Designed by <span>RC Agency</span></p>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;cur.style.cssText=`left:${mx}px;top:${my}px;`;cur2.style.cssText=`left:${rx}px;top:${ry}px;`;requestAnimationFrame(loop);})();
+
+// Sticky nav
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('stuck',window.scrollY>60);
+});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:.1});
+document.querySelectorAll('.rv,.rv-left,.rv-right').forEach(el=>obs.observe(el));
+
+// Cart btn feedback
+document.querySelectorAll('.cart-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    const o=this.textContent;
+    this.textContent='✓';
+    this.style.background='var(--copper)';
+    this.style.borderColor='var(--copper)';
+    setTimeout(()=>{this.textContent=o;this.style.background='';this.style.borderColor='';},1000);
+  });
+});
+</script>
+</body>
+</html>
